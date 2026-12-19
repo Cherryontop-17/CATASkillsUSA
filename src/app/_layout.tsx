@@ -65,6 +65,8 @@ export default function RootLayout() {
           <Stack.Screen name="creed" />
           <Stack.Screen name="attire" />
           <Stack.Screen name="about" />
+          <Stack.Screen name="parents" />
+          <Stack.Screen name="countdown" />
           <Stack.Screen name="quiz/[deck]" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Protected guard={!onboarded}>
             <Stack.Screen name="onboarding" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />

@@ -7,9 +7,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TAB_BAR_SPACE } from '@/components/kit';
 import { Glow, Marquee } from '@/components/site/art';
+import { Hero } from '@/components/site/hero';
 import { RoadToAtlanta } from '@/components/site/road';
 import { RubricsNotice } from '@/components/site/rubrics';
-import { ThemeToggle } from '@/components/site/theme-toggle';
 import { ContestTable, SeasonInsights } from '@/components/site/insights';
 import { LogoMark } from '@/components/site/logo';
 import { Icon, T } from '@/components/ui';
@@ -17,10 +17,10 @@ import { CATA, ChapterOfficers, CompetitionAreas, isProgressCheck, nextMeeting, 
 import { KindMeta } from '@/data/calendar';
 import { Contests } from '@/data/contests';
 import { Gallery, PhotoCredits, Photos, type PhotoId } from '@/data/photos';
-import { Links, Theme } from '@/data/skillsusa';
+import { Links } from '@/data/skillsusa';
 import { inArea } from '@/lib/areas';
 import { fmtTime, monthShort, upcoming } from '@/lib/dates';
-import { TOP_NAV, useLayout } from '@/lib/layout';
+import { useLayout } from '@/lib/layout';
 import { useApp } from '@/store/useApp';
 import { isDark, MAX_WIDTH, Site } from '@/theme/tokens';
 
@@ -49,84 +49,25 @@ const AREA_PHOTO: Record<AreaId, PhotoId> = { medical: 'stage', it: 'it', 'busin
 
 export default function Home() {
   const insets = useSafeAreaInsets();
-  const { wide, width } = useLayout();
+  const { wide } = useLayout();
   const onboarded = useApp((s) => s.onboarded);
-  const first = useApp((s) => s.profile.name.split(' ')[0]);
   const events = useApp((s) => s.events);
   const officerNames = useApp((s) => s.officers);
   const [lightbox, setLightbox] = useState<number | null>(null);
 
   const nextUp = useMemo(() => upcoming(events).slice(0, 5), [events]);
   const ticker = useMemo(() => Contests.filter((_, i) => i % 3 === 0).map((c) => c.name.toUpperCase()), []);
-  const posterSize = wide ? Math.min(132, width * 0.088) : Math.min(84, width * 0.2);
 
   return (
     <View style={{ flex: 1, backgroundColor: Site.page }}>
       <ScrollView contentContainerStyle={{ paddingBottom: wide ? 0 : TAB_BAR_SPACE + insets.bottom }} showsVerticalScrollIndicator={false}>
         {/* ============================================================ HERO */}
-        <View style={{ backgroundColor: Site.page, overflow: 'hidden' }}>
-          {isDark && <Glow color={RED} size={900} opacity={0.22} style={{ right: -300, top: -260 }} />}
-          {isDark && <Glow color="#1D63B0" size={900} opacity={0.28} style={{ left: -420, top: 200 }} />}
-          <Wrap style={{ paddingTop: wide ? TOP_NAV + 56 : insets.top + 16, paddingBottom: wide ? 72 : 36 }}>
-            {!wide && (
-              <View style={styles.mobileBar}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <LogoMark size={34} />
-                  <T style={{ fontFamily: F.poster, fontSize: 22, color: INK, letterSpacing: 0.3 }}>
-                    CATA <T style={{ fontFamily: F.poster, fontSize: 22, color: RED }}>SKILLSUSA</T>
-                  </T>
-                </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <ThemeToggle size={38} />
-                  <Pressable onPress={() => router.push(onboarded ? '/hub' : '/onboarding?mode=signin')} style={styles.mobileSignin}>
-                    <T style={{ fontFamily: F.bold, fontSize: 14, color: '#fff' }}>{onboarded ? 'My Hub' : 'Sign in'}</T>
-                  </Pressable>
-                </View>
-              </View>
-            )}
-
-            <View style={{ flexDirection: wide ? 'row' : 'column', gap: wide ? 56 : 32, alignItems: wide ? 'center' : 'stretch' }}>
-              {/* copy */}
-              <View style={{ flex: wide ? 1.05 : undefined }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 18 }}>
-                  <Stripes />
-                  <T style={styles.kickerText}>
-                    {CATA.state} · {CATA.short} Chapter · {Theme.year}
-                  </T>
-                </View>
-                <T style={{ fontFamily: F.poster, fontSize: posterSize, lineHeight: posterSize * 0.9, color: INK, textTransform: 'uppercase', letterSpacing: -1 }}>Champions</T>
-                <CyclingWord size={posterSize} maxWidth={wide ? width * 0.45 : width - 40} />
-                <T style={{ fontFamily: F.med, fontSize: wide ? 20 : 17, lineHeight: wide ? 30 : 26, color: DIM, marginTop: 22, maxWidth: 560 }}>
-                  {CATA.school}’s SkillsUSA chapter. Pick from {Contests.length}+ career contests, prep with your Competition Sergeants every other Friday, and take
-                  your skills from the library to the national stage.
-                </T>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 30 }}>
-                  <SolidButton
-                    label={onboarded ? `Open your hub, ${first}` : 'Join the chapter'}
-                    onPress={() => router.push(onboarded ? '/hub' : '/onboarding')}
-                  />
-                  <OutlineButton label="Find your contest" onPress={() => router.push('/prep')} />
-                </View>
-                <MeetingTicket />
-              </View>
-
-              {/* photo collage */}
-              <View style={{ flex: wide ? 1 : undefined, height: wide ? 600 : Math.min(460, width * 1.05) }}>
-                <View style={[styles.redBlock, wide ? { right: -40, top: 30, width: '62%', height: '78%' } : { right: -20, top: 18, width: '60%', height: '80%' }]} />
-                <View style={[styles.photoMain, { left: 0, right: wide ? 30 : 16, top: 0, bottom: wide ? 110 : 80 }]}>
-                  <HeroPhoto />
-                </View>
-                <View style={[styles.photoInset, wide ? { left: -24, bottom: 0, width: '52%', height: '40%' } : { left: 0, bottom: 0, width: '55%', height: '38%' }]}>
-                  <Image source={Photos.it.src} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} loading="eager" />
-                </View>
-                <View style={[styles.statBadge, wide ? { right: 0, bottom: 30 } : { right: 0, bottom: 8 }]}>
-                  <T style={{ fontFamily: F.poster, fontSize: wide ? 56 : 42, lineHeight: wide ? 56 : 42, color: GOLD }}>{Contests.length}+</T>
-                  <T style={{ fontFamily: F.bold, fontSize: 13, color: '#fff', letterSpacing: 1, textTransform: 'uppercase' }}>Contests to{'\n'}compete in</T>
-                </View>
-              </View>
-            </View>
+        <Hero ticket={<MeetingTicket />} />
+        {!wide && (
+          <Wrap style={{ paddingTop: 20, paddingBottom: 24 }}>
+            <MeetingTicket />
           </Wrap>
-        </View>
+        )}
 
         {/* ============================================================ TICKER */}
         <View style={{ backgroundColor: isDark ? '#0B2545' : NAVY, paddingVertical: 16, borderTopWidth: isDark ? 1 : 0, borderTopColor: LINE }}>
@@ -219,6 +160,14 @@ export default function Home() {
           <Wrap style={{ paddingVertical: wide ? 96 : 56 }}>
             <Heading dark kicker="Road to Atlanta" title="Four stops. One destination." sub="The live route of the 2026–27 season, from our own championships to Nationals. The marker shows where the season is today. Tap a stop to see it." />
             <RoadToAtlanta />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 22 }}>
+              <Pressable onPress={() => router.push('/countdown')} style={styles.roadBtn}>
+                <T style={{ fontFamily: F.bold, fontSize: 15.5, color: '#fff' }}>Open the live countdown →</T>
+              </Pressable>
+              <Pressable onPress={() => router.push('/parents')} style={[styles.roadBtn, { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.4)' }]}>
+                <T style={{ fontFamily: F.bold, fontSize: 15.5, color: '#fff' }}>Season guide for parents</T>
+              </Pressable>
+            </View>
           </Wrap>
         </View>
 
@@ -416,6 +365,8 @@ export default function Home() {
                 items={[
                   ['Find your contest', () => router.push('/prep')],
                   ['Calendar', () => router.push('/events')],
+                  ['Countdown to Regionals', () => router.push('/countdown')],
+                  ['Parents & guests', () => router.push('/parents')],
                   ['Member Hub', () => router.push('/hub')],
                   ['About SkillsUSA', () => router.push('/about')],
                 ]}
@@ -451,70 +402,6 @@ export default function Home() {
 
 // ================================================================ pieces
 
-const HERO_WORDS = ['at work.', 'in medicine.', 'in IT.', 'in business.', 'in engineering.'];
-
-/** Second hero line cycles through CATA's competition teams. */
-function CyclingWord({ size, maxWidth }: { size: number; maxWidth: number }) {
-  const [i, setI] = useState(0);
-  const [shown, setShown] = useState(true);
-  useEffect(() => {
-    let swap: ReturnType<typeof setTimeout>;
-    const t = setInterval(() => {
-      setShown(false);
-      swap = setTimeout(() => {
-        setI((n) => (n + 1) % HERO_WORDS.length);
-        setShown(true);
-      }, 260);
-    }, 2800);
-    return () => {
-      clearInterval(t);
-      clearTimeout(swap);
-    };
-  }, []);
-  const word = HERO_WORDS[i];
-  const fit = Math.min(size, maxWidth / (word.length * 0.43)); // keep long words on one line
-  return (
-    <View style={{ height: size * 0.95, justifyContent: 'flex-end', overflow: 'hidden' }}>
-      <T
-        accessibilityLiveRegion="polite"
-        style={{
-          fontFamily: F.poster,
-          fontSize: fit,
-          lineHeight: fit * 0.95,
-          color: RED,
-          textTransform: 'uppercase',
-          letterSpacing: -1,
-          opacity: shown ? 1 : 0,
-          transform: [{ translateY: shown ? 0 : size * 0.3 }],
-          ...({ transitionProperty: 'opacity, transform', transitionDuration: '260ms' } as object),
-        }}>
-        {word}
-      </T>
-    </View>
-  );
-}
-
-const HERO_PHOTOS: PhotoId[] = ['team', 'broadcast', 'stage', 'it'];
-
-/** Hero photo that cross-fades through the gallery. */
-function HeroPhoto() {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setI((n) => (n + 1) % HERO_PHOTOS.length), 5200);
-    return () => clearInterval(t);
-  }, []);
-  const p = Photos[HERO_PHOTOS[i]];
-  return (
-    <>
-      <Image source={p.src} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={800} loading="eager" />
-      <View style={styles.heroDots}>
-        {HERO_PHOTOS.map((id, n) => (
-          <Pressable key={id} onPress={() => setI(n)} hitSlop={6} style={[styles.heroDot, n === i && { width: 22, backgroundColor: '#fff' }]} />
-        ))}
-      </View>
-    </>
-  );
-}
 
 function Wrap({ children, style }: { children: ReactNode; style?: object }) {
   const { gutter } = useLayout();
@@ -543,15 +430,6 @@ function Heading({ kicker, title, sub, dark }: { kicker: string; title: string; 
       <T style={{ fontFamily: F.poster, fontSize: wide ? 72 : 48, lineHeight: wide ? 70 : 48, color: dark ? '#fff' : INK, textTransform: 'uppercase', marginTop: 14, letterSpacing: -0.5 }}>{title}</T>
       {sub && <T style={{ fontFamily: F.body, fontSize: wide ? 19 : 16.5, lineHeight: wide ? 29 : 25, color: dark ? '#C9D7EA' : DIM, marginTop: 14 }}>{sub}</T>}
     </View>
-  );
-}
-
-function SolidButton({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [styles.solidBtn, hovered && { backgroundColor: '#B81F14' }, pressed && { transform: [{ scale: 0.98 }] }]}>
-      <T style={{ fontFamily: F.bold, fontSize: 17, color: '#fff' }}>{label}</T>
-      <Icon name="arrow-forward" size={18} color="#fff" />
-    </Pressable>
   );
 }
 
@@ -819,6 +697,7 @@ const styles = StyleSheet.create({
   solidBtn: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: RED, paddingVertical: 16, paddingHorizontal: 26, borderRadius: 4 },
   outlineBtn: { borderWidth: 2, borderColor: ACC, paddingVertical: 14, paddingHorizontal: 24, borderRadius: 4 },
 
+  roadBtn: { backgroundColor: RED, paddingVertical: 14, paddingHorizontal: 22, borderRadius: 4 },
   ticket: {
     flexDirection: 'row',
     marginTop: 32,
