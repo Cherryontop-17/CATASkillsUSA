@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { Launchpad } from '@/components/site/launchpad';
 import { useApp } from '@/store/useApp';
 import { Colors, isDark } from '@/theme/tokens';
 
@@ -80,6 +81,7 @@ export default function RootLayout() {
             <Stack.Screen name="profile" />
           </Stack.Protected>
         </Stack>
+        <Launchpad />
       </ThemeProvider>
     </GestureHandlerRootView>
   );

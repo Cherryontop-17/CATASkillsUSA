@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TAB_BAR_SPACE } from '@/components/kit';
 import { Glow, Marquee } from '@/components/site/art';
+import { RoadToAtlanta } from '@/components/site/road';
 import { RubricsNotice } from '@/components/site/rubrics';
 import { ThemeToggle } from '@/components/site/theme-toggle';
 import { ContestTable, SeasonInsights } from '@/components/site/insights';
@@ -93,10 +94,8 @@ export default function Home() {
                     {CATA.state} · {CATA.short} Chapter · {Theme.year}
                   </T>
                 </View>
-                <T style={{ fontFamily: F.poster, fontSize: posterSize, lineHeight: posterSize * 0.9, color: INK, textTransform: 'uppercase', letterSpacing: -1 }}>
-                  Champions{'\n'}
-                  <T style={{ fontFamily: F.poster, fontSize: posterSize, color: RED }}>at work.</T>
-                </T>
+                <T style={{ fontFamily: F.poster, fontSize: posterSize, lineHeight: posterSize * 0.9, color: INK, textTransform: 'uppercase', letterSpacing: -1 }}>Champions</T>
+                <CyclingWord size={posterSize} maxWidth={wide ? width * 0.45 : width - 40} />
                 <T style={{ fontFamily: F.med, fontSize: wide ? 20 : 17, lineHeight: wide ? 30 : 26, color: DIM, marginTop: 22, maxWidth: 560 }}>
                   {CATA.school}’s SkillsUSA chapter. Pick from {Contests.length}+ career contests, prep with your Competition Sergeants every other Friday, and take
                   your skills from the library to the national stage.
@@ -115,7 +114,7 @@ export default function Home() {
               <View style={{ flex: wide ? 1 : undefined, height: wide ? 600 : Math.min(460, width * 1.05) }}>
                 <View style={[styles.redBlock, wide ? { right: -40, top: 30, width: '62%', height: '78%' } : { right: -20, top: 18, width: '60%', height: '80%' }]} />
                 <View style={[styles.photoMain, { left: 0, right: wide ? 30 : 16, top: 0, bottom: wide ? 110 : 80 }]}>
-                  <Image source={Photos.team.src} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={300} loading="eager" />
+                  <HeroPhoto />
                 </View>
                 <View style={[styles.photoInset, wide ? { left: -24, bottom: 0, width: '52%', height: '40%' } : { left: 0, bottom: 0, width: '55%', height: '38%' }]}>
                   <Image source={Photos.it.src} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} loading="eager" />
@@ -211,6 +210,15 @@ export default function Home() {
                 </View>
               </View>
             </View>
+          </Wrap>
+        </View>
+
+        {/* ============================================================ ROAD TO ATLANTA */}
+        <View style={{ backgroundColor: '#061428', overflow: 'hidden', borderTopWidth: 4, borderTopColor: RED }}>
+          <Glow color={GOLD} size={700} opacity={0.1} style={{ right: -200, top: -260 }} />
+          <Wrap style={{ paddingVertical: wide ? 96 : 56 }}>
+            <Heading dark kicker="Road to Atlanta" title="Four stops. One destination." sub="The live route of the 2026–27 season, from our own championships to Nationals. The marker shows where the season is today. Tap a stop to see it." />
+            <RoadToAtlanta />
           </Wrap>
         </View>
 
@@ -442,6 +450,71 @@ export default function Home() {
 }
 
 // ================================================================ pieces
+
+const HERO_WORDS = ['at work.', 'in medicine.', 'in IT.', 'in business.', 'in engineering.'];
+
+/** Second hero line cycles through CATA's competition teams. */
+function CyclingWord({ size, maxWidth }: { size: number; maxWidth: number }) {
+  const [i, setI] = useState(0);
+  const [shown, setShown] = useState(true);
+  useEffect(() => {
+    let swap: ReturnType<typeof setTimeout>;
+    const t = setInterval(() => {
+      setShown(false);
+      swap = setTimeout(() => {
+        setI((n) => (n + 1) % HERO_WORDS.length);
+        setShown(true);
+      }, 260);
+    }, 2800);
+    return () => {
+      clearInterval(t);
+      clearTimeout(swap);
+    };
+  }, []);
+  const word = HERO_WORDS[i];
+  const fit = Math.min(size, maxWidth / (word.length * 0.43)); // keep long words on one line
+  return (
+    <View style={{ height: size * 0.95, justifyContent: 'flex-end', overflow: 'hidden' }}>
+      <T
+        accessibilityLiveRegion="polite"
+        style={{
+          fontFamily: F.poster,
+          fontSize: fit,
+          lineHeight: fit * 0.95,
+          color: RED,
+          textTransform: 'uppercase',
+          letterSpacing: -1,
+          opacity: shown ? 1 : 0,
+          transform: [{ translateY: shown ? 0 : size * 0.3 }],
+          ...({ transitionProperty: 'opacity, transform', transitionDuration: '260ms' } as object),
+        }}>
+        {word}
+      </T>
+    </View>
+  );
+}
+
+const HERO_PHOTOS: PhotoId[] = ['team', 'broadcast', 'stage', 'it'];
+
+/** Hero photo that cross-fades through the gallery. */
+function HeroPhoto() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((n) => (n + 1) % HERO_PHOTOS.length), 5200);
+    return () => clearInterval(t);
+  }, []);
+  const p = Photos[HERO_PHOTOS[i]];
+  return (
+    <>
+      <Image source={p.src} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={800} loading="eager" />
+      <View style={styles.heroDots}>
+        {HERO_PHOTOS.map((id, n) => (
+          <Pressable key={id} onPress={() => setI(n)} hitSlop={6} style={[styles.heroDot, n === i && { width: 22, backgroundColor: '#fff' }]} />
+        ))}
+      </View>
+    </>
+  );
+}
 
 function Wrap({ children, style }: { children: ReactNode; style?: object }) {
   const { gutter } = useLayout();
@@ -763,6 +836,8 @@ const styles = StyleSheet.create({
   ticketStub: { width: 84, backgroundColor: NAVY, alignItems: 'center', justifyContent: 'center', paddingVertical: 12, borderRightWidth: 2, borderRightColor: RED, borderStyle: 'dashed' },
 
   redBlock: { position: 'absolute', backgroundColor: RED },
+  heroDots: { position: 'absolute', left: 16, top: 16, flexDirection: 'row', gap: 6 },
+  heroDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.55)' },
   goldBlock: { position: 'absolute', width: '70%', height: '60%', backgroundColor: GOLD },
   photoMain: { position: 'absolute', overflow: 'hidden', borderRadius: 4, backgroundColor: SOFT },
   photoInset: { position: 'absolute', overflow: 'hidden', borderRadius: 4, borderWidth: 8, borderColor: Site.page, backgroundColor: SOFT },
