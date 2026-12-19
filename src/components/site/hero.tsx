@@ -160,10 +160,12 @@ export function Hero({ ticket }: { ticket: ReactNode }) {
   const size = wide ? Math.min(140, width * 0.09) : Math.min(78, width * 0.19);
   const longest = Math.max(...SLIDES.map((s) => s.word.length));
   const wordSize = Math.min(size, (wide ? width * 0.55 : width - 40) / (longest * 0.42));
-  const h = wide ? Math.max(700, height - TOP_NAV) : Math.max(620, height * 0.9);
+  const h = wide ? Math.max(700, height - TOP_NAV) : Math.max(560, height - 72);
+  const narrow = width < 380;
 
   return (
-    <View style={{ height: h, marginTop: wide ? TOP_NAV : 0, backgroundColor: NAVY, overflow: 'hidden' }}>
+    // Phones: content flows top-down (minHeight, not a fixed height) so it can never slide under the logo bar.
+    <View style={{ height: wide ? h : undefined, minHeight: wide ? undefined : h, marginTop: wide ? TOP_NAV : 0, backgroundColor: NAVY, overflow: 'hidden' }}>
       {SLIDES.map((s, n) => (
         <Slide key={s.photo} id={s.photo} active={n === i} />
       ))}
@@ -181,9 +183,9 @@ export function Hero({ ticket }: { ticket: ReactNode }) {
       {!wide && (
         <View style={styles.mobileBar}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <LogoMark size={34} />
-            <T style={{ fontFamily: POSTER, fontSize: 22, color: '#fff', letterSpacing: 0.3 }}>
-              CATA <T style={{ fontFamily: POSTER, fontSize: 22, color: GOLD }}>SKILLSUSA</T>
+            <LogoMark size={narrow ? 30 : 34} />
+            <T style={{ fontFamily: POSTER, fontSize: narrow ? 19 : 22, color: '#fff', letterSpacing: 0.3 }}>
+              CATA <T style={{ fontFamily: POSTER, fontSize: narrow ? 19 : 22, color: GOLD }}>SKILLSUSA</T>
             </T>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -195,7 +197,7 @@ export function Hero({ ticket }: { ticket: ReactNode }) {
         </View>
       )}
 
-      <View style={[styles.inner, { paddingHorizontal: wide ? 48 : 20, paddingBottom: wide ? 64 : 28 }]}>
+      <View style={[wide ? styles.inner : styles.innerMobile, { paddingHorizontal: wide ? 48 : 20, paddingBottom: wide ? 64 : 24 }]}>
         <View style={{ flexDirection: wide ? 'row' : 'column', alignItems: wide ? 'flex-end' : 'stretch', gap: 32 }}>
           <View style={{ flex: wide ? 1 : undefined }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 16 }}>
@@ -204,23 +206,23 @@ export function Hero({ ticket }: { ticket: ReactNode }) {
                   <View key={c} style={{ width: 16, height: 6, backgroundColor: c, transform: [{ skewX: '-20deg' }] }} />
                 ))}
               </View>
-              <T style={styles.kicker}>
+              <T numberOfLines={1} style={[styles.kicker, !wide && { fontSize: 11, letterSpacing: 1.6, flexShrink: 1 }]}>
                 {CATA.state} · {CATA.short} Chapter · {Theme.year}
               </T>
             </View>
             <T style={{ fontFamily: POSTER, fontSize: size, lineHeight: size * 0.92, color: '#fff', textTransform: 'uppercase', letterSpacing: -1 }}>Champions</T>
             <Word text={slide.word} size={wordSize} />
-            <T style={{ fontFamily: 'Barlow_500Medium', fontSize: wide ? 20 : 16.5, lineHeight: wide ? 30 : 25, color: '#DCE6F3', marginTop: 18, maxWidth: 580 }}>
+            <T style={{ fontFamily: 'Barlow_500Medium', fontSize: wide ? 20 : 16, lineHeight: wide ? 30 : 24, color: '#DCE6F3', marginTop: wide ? 18 : 14, maxWidth: 580 }}>
               {CATA.school}’s SkillsUSA chapter. {Contests.length}+ career contests, Competition Sergeants every other Friday, and a road that ends in Atlanta.
             </T>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 26 }}>
-              <Pressable onPress={() => router.push(onboarded ? '/hub' : '/onboarding')} style={({ hovered }: { hovered?: boolean }) => [styles.cta, hovered && { transform: [{ translateY: -2 }] }]}>
+            <View style={wide ? { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 26 } : { gap: 10, marginTop: 22 }}>
+              <Pressable onPress={() => router.push(onboarded ? '/hub' : '/onboarding')} style={({ hovered }: { hovered?: boolean }) => [styles.cta, !wide && styles.btnMobile, hovered && { transform: [{ translateY: -2 }] }]}>
                 <T style={styles.ctaText}>{onboarded ? `Open your hub, ${first}` : 'Join the chapter'} →</T>
               </Pressable>
-              <Pressable onPress={() => router.push('/prep')} style={({ hovered }: { hovered?: boolean }) => [styles.ghost, hovered && { backgroundColor: 'rgba(255,255,255,0.12)' }]}>
+              <Pressable onPress={() => router.push('/prep')} style={({ hovered }: { hovered?: boolean }) => [styles.ghost, !wide && styles.btnMobile, hovered && { backgroundColor: 'rgba(255,255,255,0.12)' }]}>
                 <T style={[styles.ctaText]}>Find your contest</T>
               </Pressable>
-              <Pressable onPress={() => router.push('/parents')} style={({ hovered }: { hovered?: boolean }) => [styles.link, hovered && { opacity: 0.75 }]}>
+              <Pressable onPress={() => router.push('/parents')} style={({ hovered }: { hovered?: boolean }) => [styles.link, !wide && { alignSelf: 'center', paddingVertical: 6 }, hovered && { opacity: 0.75 }]}>
                 <T style={[styles.ctaText, { color: GOLD }]}>For parents & guests</T>
               </Pressable>
             </View>
@@ -234,7 +236,7 @@ export function Hero({ ticket }: { ticket: ReactNode }) {
         </View>
 
         {/* team stories: tap to jump, hover to pause */}
-        <View style={{ flexDirection: 'row', gap: wide ? 14 : 8, marginTop: wide ? 44 : 28 }} onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}>
+        <View style={{ flexDirection: 'row', gap: wide ? 14 : 6, marginTop: wide ? 44 : 22 }} onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}>
           {SLIDES.map((s, n) => (
             <Pressable key={s.team} onPress={() => setI(n)} style={{ flex: 1, gap: 8 }} accessibilityRole="tab" accessibilityState={{ selected: n === i }}>
               <StoryBar active={n === i && !paused} i={i} />
@@ -247,7 +249,7 @@ export function Hero({ ticket }: { ticket: ReactNode }) {
                   </T>
                 </View>
               ) : (
-                <T numberOfLines={1} style={{ fontFamily: 'Barlow_700Bold', fontSize: 11, color: n === i ? '#fff' : 'rgba(255,255,255,0.5)' }}>
+                <T numberOfLines={1} style={{ fontFamily: 'Barlow_700Bold', fontSize: 11, textAlign: 'center', color: n === i ? '#fff' : 'rgba(255,255,255,0.5)' }}>
                   {s.team === 'Business & Art' ? 'Business' : s.team === 'All teams' ? 'All' : s.team}
                 </T>
               )}
@@ -262,6 +264,8 @@ export function Hero({ ticket }: { ticket: ReactNode }) {
 
 const styles = StyleSheet.create({
   inner: { position: 'absolute', left: 0, right: 0, bottom: 0, maxWidth: 1280, alignSelf: 'center', width: '100%' },
+  innerMobile: { flex: 1, justifyContent: 'flex-end', paddingTop: 84, width: '100%' },
+  btnMobile: { alignItems: 'center', paddingVertical: 14 },
   kicker: { fontFamily: 'Barlow_700Bold', fontSize: 13, letterSpacing: 2.2, color: '#fff', textTransform: 'uppercase' },
   slash: { position: 'absolute', top: -40, bottom: -40, transform: [{ skewX: '-16deg' }], opacity: 0.9 },
   mobileBar: { position: 'absolute', top: 0, left: 0, right: 0, paddingTop: 14, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 5 },

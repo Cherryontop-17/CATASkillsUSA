@@ -1,0 +1,17 @@
+{
+  "name": "CATA SkillsUSA",
+  "short_name": "CATA SkillsUSA",
+  "description": "The SkillsUSA chapter of Central Academy of Technology and Arts: meetings, contests, events and the road to Atlanta.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#061428",
+  "background_color": "#061428",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

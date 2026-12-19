@@ -160,7 +160,7 @@ export function Launchpad() {
           <LinearGradient colors={['rgba(6,20,40,0.35)', 'rgba(6,20,40,0.72)', 'rgba(6,20,40,0.9)']} locations={[0, 0.55, 1]} style={StyleSheet.absoluteFill} />
 
           {/* center stage */}
-          <View style={styles.center}>
+          <View style={[styles.center, !wide && { paddingHorizontal: 16 }]}>
             <Animated.View style={logoS}>
               <LogoMark size={wide ? 92 : 74} />
             </Animated.View>
@@ -185,7 +185,7 @@ export function Launchpad() {
                   [1, '', 'chapter'],
                 ] as const
               ).map(([n, suf, l], i) => (
-                <View key={l} style={[styles.stat, i > 0 && styles.statDivider]}>
+                <View key={l} style={[styles.stat, !wide && { paddingHorizontal: W < 380 ? 8 : 12, minWidth: 0 }, i > 0 && styles.statDivider]}>
                   <Count to={n} suffix={suf} start={counting} />
                   <T style={styles.countLabel}>{l}</T>
                 </View>

@@ -129,12 +129,12 @@ export function SeasonInsights() {
       </Tile>
 
       {/* Solo vs team */}
-      <Tile style={{ flexBasis: wide ? '27%' : '47%' }} title="Solo or squad" foot="Team contests need 2–7 members. Find partners at a Friday meeting.">
+      <Tile style={{ flexBasis: wide ? '27%' : '100%' }} title="Solo or squad" foot="Team contests need 2–7 members. Find partners at a Friday meeting.">
         <BarPair a={['Individual', individual, ACC]} b={['Team', Contests.length - individual, RED]} />
       </Tile>
 
       {/* Presentation */}
-      <Tile style={{ flexBasis: wide ? '27%' : '47%' }} title="Speak up" foot="Contests with a judged presentation or interview. Rehearse at progress checks.">
+      <Tile style={{ flexBasis: wide ? '27%' : '100%' }} title="Speak up" foot="Contests with a judged presentation or interview. Rehearse at progress checks.">
         <T style={{ fontFamily: F.poster, fontSize: 64, lineHeight: 64, color: ACC }}>{presents}</T>
         <T style={styles.tileText}>of {Contests.length} contests include a presentation</T>
         <View style={[styles.track, { marginTop: 14 }]}>

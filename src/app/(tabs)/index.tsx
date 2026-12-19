@@ -348,8 +348,8 @@ export default function Home() {
         {/* ============================================================ FOOTER */}
         <View style={{ backgroundColor: Site.footer }}>
           <Wrap style={{ paddingTop: 56, paddingBottom: 32 }}>
-            <View style={{ flexDirection: wide ? 'row' : 'column', gap: 36 }}>
-              <View style={{ flex: 1.4, gap: 14 }}>
+            <View style={{ flexDirection: wide ? 'row' : 'column', gap: wide ? 36 : 30 }}>
+              <View style={{ flex: wide ? 1.4 : undefined, gap: 14 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                   <LogoMark size={44} />
                   <T style={{ fontFamily: F.poster, fontSize: 28, color: '#fff' }}>
@@ -360,6 +360,8 @@ export default function Home() {
                   The SkillsUSA chapter of {CATA.school}, {CATA.district}, {CATA.city}.
                 </T>
               </View>
+              {/* phones: the two link columns sit side by side; desktop: they are columns of the footer row */}
+              <View style={{ flexDirection: 'row', gap: wide ? 36 : 20, flex: wide ? 2 : undefined }}>
               <FootCol
                 title="Chapter"
                 items={[
@@ -380,7 +382,8 @@ export default function Home() {
                   ['Scholarships', () => WebBrowser.openBrowserAsync(Links.scholarships)],
                 ]}
               />
-              <View style={{ flex: 1, gap: 10 }}>
+              </View>
+              <View style={{ flex: wide ? 1 : undefined, gap: 10 }}>
                 <T style={styles.footHead}>Meetings</T>
                 <T style={styles.footText}>Every {CATA.meeting.day}</T>
                 <T style={styles.footText}>{CATA.meeting.time}</T>
